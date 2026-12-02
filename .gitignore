@@ -1,0 +1,13 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.vscode/
+*.user
+web/node_modules/
+web/dist/
+data/equipment.csv
+data/members.csv
+web/package-lock.json

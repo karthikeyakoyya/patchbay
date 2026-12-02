@@ -1,0 +1,39 @@
+# Full stack: SQL Server 2022 + the ASP.NET Core API + the React client behind nginx.
+#   docker compose up --build
+# Web: http://localhost:8081    API + Swagger: http://localhost:5080/swagger
+# The SA password below is a local development value only.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-Patchbay_Dev#2026}"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build: .
+    environment:
+      Database__Provider: "SqlServer"
+      ConnectionStrings__Default: "Server=sqlserver;Database=Patchbay;User Id=sa;Password=${SA_PASSWORD:-Patchbay_Dev#2026};TrustServerCertificate=True"
+      Seed__DataDirectory: "/data"
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "8081:80"

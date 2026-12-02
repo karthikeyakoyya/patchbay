@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loadout — Gear Checkout Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12151a;
+    --panel: #191d24;
+    --panel-border: #2a3038;
+    --amber: #e8a33d;
+    --amber-dim: #8a621f;
+    --red: #d9534f;
+    --text: #d8dee6;
+    --text-dim: #7c8794;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #1a1f27 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--panel-border);
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 1.6rem;
+    margin: 0;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--amber); }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .on-air-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .vu {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 20px;
+  }
+
+  .vu span {
+    width: 4px;
+    background: var(--amber-dim);
+    border-radius: 1px;
+    animation: bounce 1.1s ease-in-out infinite;
+  }
+  .vu span:nth-child(1) { animation-delay: 0s; }
+  .vu span:nth-child(2) { animation-delay: 0.12s; }
+  .vu span:nth-child(3) { animation-delay: 0.24s; }
+  .vu span:nth-child(4) { animation-delay: 0.36s; }
+  .vu span:nth-child(5) { animation-delay: 0.48s; }
+
+  @keyframes bounce {
+    0%, 100% { height: 4px; }
+    50% { height: 18px; background: var(--amber); }
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+
+  .panel h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  ul.list { list-style: none; margin: 0; padding: 0; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #21262e;
+    font-size: 0.85rem;
+  }
+  .row:last-child { border-bottom: none; }
+
+  .icon { flex-shrink: 0; opacity: 0.85; }
+
+  .badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge.active { color: var(--amber); border-color: var(--amber-dim); }
+  .badge.overdue {
+    color: #ff8f8a;
+    border-color: var(--red);
+    animation: glow 1.4s ease-in-out infinite;
+  }
+  .badge.returned { color: #6fbf73; border-color: #3f6f42; }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(217, 83, 79, 0); }
+    50% { box-shadow: 0 0 8px rgba(217, 83, 79, 0.6); }
+  }
+
+  form { display: flex; flex-direction: column; gap: 10px; }
+
+  label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  select, input, button {
+    font-family: 'JetBrains Mono', monospace;
+    background: #0f1216;
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+
+  select:focus, input:focus { outline: 1px solid var(--amber-dim); }
+
+  button {
+    background: var(--amber);
+    color: #1a1206;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(0.98); }
+
+  .error-banner {
+    background: rgba(217, 83, 79, 0.12);
+    border: 1px solid var(--red);
+    color: #ff9a95;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: none;
+  }
+  .error-banner.shake {
+    display: block;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+  }
+
+  .wide { grid-column: 1 / -1; }
+
+  footer {
+    margin-top: 22px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Load<span>out</span></h1>
+  <div class="status">
+    <div class="on-air-dot"></div>
+    ON AIR — GEAR LEDGER
+    <div class="vu"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+        <path d="M5 11a7 7 0 0 0 14 0"></path>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
+        <line x1="8" y1="22" x2="16" y2="22"></line>
+      </svg>
+      Equipment
+    </h2>
+    <ul class="list" id="equipmentList"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+      </svg>
+      Members
+    </h2>
+    <ul class="list" id="memberList"></ul>
+  </section>
+
+  <section class="panel wide">
+    <h2>
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+        <line x1="3" y1="9" x2="21" y2="9"></line>
+        <line x1="8" y1="4" x2="8" y2="9"></line>
+      </svg>
+      New Checkout
+    </h2>
+    <div class="error-banner" id="errorBanner"></div>
+    <form id="checkoutForm">
+      <label>Equipment</label>
+      <select id="equipmentSelect" required></select>
+
+      <label>Member</label>
+      <select id="memberSelect" required></select>
+
+      <label>Checked out (local time)</label>
+      <input type="datetime-local" id="startInput" required />
+
+      <label>Due back (local time)</label>
+      <input type="datetime-local" id="endInput" required />
+
+      <button type="submit">Book it</button>
+    </form>
+  </section>
+
+  <section class="panel wide">
+    <h2>
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 7v5l3 3"></path>
+      </svg>
+      Active / Overdue Checkouts
+    </h2>
+    <ul class="list" id="checkoutList"></ul>
+  </section>
+</main>
+
+<footer>API base: <span id="apiBaseLabel"></span> — edit API_BASE in this file if your backend runs elsewhere.</footer>
+
+<script>
+  const API_BASE = "http://localhost:5080/api";
+  document.getElementById("apiBaseLabel").textContent = API_BASE;
+
+  const equipmentListEl = document.getElementById("equipmentList");
+  const memberListEl = document.getElementById("memberList");
+  const checkoutListEl = document.getElementById("checkoutList");
+  const equipmentSelect = document.getElementById("equipmentSelect");
+  const memberSelect = document.getElementById("memberSelect");
+  const errorBanner = document.getElementById("errorBanner");
+
+  const categoryIcon = {
+    Microphone: "M9 2h6v12a3 3 0 0 1-6 0V2zM5 11a7 7 0 0 0 14 0",
+    Mixer: "M4 6h16M4 12h16M4 18h16",
+    Cable: "M3 12h4l3-6 4 12 3-6h4",
+    Headphones: "M4 18v-6a8 8 0 0 1 16 0v6",
+    TransmitterAccessory: "M12 2v6M8 8l4-6 4 6M4 20h16",
+    Other: "M12 5v14M5 12h14"
+  };
+
+  function svgIcon(pathData) {
+    return `<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${pathData}"></path></svg>`;
+  }
+
+  function showError(message) {
+    errorBanner.textContent = message;
+    errorBanner.classList.remove("shake");
+    void errorBanner.offsetWidth; // restart animation
+    errorBanner.classList.add("shake");
+  }
+
+  async function loadEquipment() {
+    const res = await fetch(`${API_BASE}/equipment`);
+    const items = await res.json();
+
+    equipmentListEl.innerHTML = items.map(e => `
+      <li class="row">
+        ${svgIcon(categoryIcon[e.category] || categoryIcon.Other)}
+        ${e.name}
+        <span class="badge">${e.category}</span>
+      </li>`).join("");
+
+    equipmentSelect.innerHTML = items.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+  }
+
+  async function loadMembers() {
+    const res = await fetch(`${API_BASE}/members`);
+    const items = await res.json();
+
+    memberListEl.innerHTML = items.map(m => `
+      <li class="row">
+        ${svgIcon("M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7")}
+        ${m.name}
+        <span class="badge">${m.role} · cap ${m.maxConcurrentCheckouts}</span>
+      </li>`).join("");
+
+    memberSelect.innerHTML = items.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  }
+
+  async function loadCheckouts() {
+    const res = await fetch(`${API_BASE}/checkouts`);
+    const items = await res.json();
+
+    checkoutListEl.innerHTML = items
+      .filter(c => c.status !== "Returned")
+      .map(c => `
+        <li class="row">
+          ${c.equipmentName} → ${c.memberName}
+          <span class="badge ${c.status === "Overdue" ? "overdue" : "active"}">${c.status}</span>
+          ${c.status !== "Returned" ? `<button data-id="${c.id}" class="returnBtn" style="margin-left:8px;padding:4px 8px;font-size:0.65rem;">Return</button>` : ""}
+        </li>`).join("") || `<li class="row" style="color:var(--text-dim)">Nothing checked out right now.</li>`;
+
+    document.querySelectorAll(".returnBtn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        await fetch(`${API_BASE}/checkouts/${btn.dataset.id}/return`, { method: "POST" });
+        loadCheckouts();
+      });
+    });
+  }
+
+  document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = {
+      equipmentId: Number(equipmentSelect.value),
+      memberId: Number(memberSelect.value),
+      checkedOutAtUtc: new Date(document.getElementById("startInput").value).toISOString(),
+      dueAtUtc: new Date(document.getElementById("endInput").value).toISOString()
+    };
+
+    const res = await fetch(`${API_BASE}/checkouts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    if (res.status === 409) {
+      const err = await res.json();
+      showError(err.message);
+      return;
+    }
+
+    if (!res.ok) {
+      showError("Something went wrong submitting the checkout.");
+      return;
+    }
+
+    errorBanner.classList.remove("shake");
+    loadCheckouts();
+  });
+
+  async function refreshAll() {
+    try {
+      await Promise.all([loadEquipment(), loadMembers(), loadCheckouts()]);
+    } catch (err) {
+      showError("Can't reach the API — is the backend running on " + API_BASE + "?");
+    }
+  }
+
+  refreshAll();
+</script>
+
+</body>
+</html>
