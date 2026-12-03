@@ -1,9 +1,9 @@
-# Patchbay
+﻿# Patchbay
 
 Equipment sign-out for the Radio NITRoz studio. It records who has which microphone, mixer
 or cable, when it is due back, and refuses a booking that clashes with an existing one.
 It started as `loadout-api` (ASP.NET Core API plus a single HTML page); this version adds a
-React client, SQL Server support and a Docker stack. The old page is in `legacy/`.
+React client, SQL Server support and a Docker stack.
 
 ## Rules the service enforces
 
@@ -50,17 +50,15 @@ src/PatchbayApi/        Controllers, Services, Data (EF Core), Models, Dtos
 tests/PatchbayApi.Tests service tests, HTTP tests, opt-in SQL Server tests
 web/                    React + TypeScript client, Vitest tests, nginx config
 data/                   CSV import for the real gear list
-legacy/index.html       the first single-page version
 ```
 
 ## What has and has not been run
 
 | Part | Status |
 |---|---|
+| C# API, 8 service tests, 6 HTTP tests (SQLite) | Run and passing on Windows (14 passed) |
+| 3 SQL Server tests (SQL Server 2022 container via Testcontainers) | Run and passing (`RUN_SQLSERVER_TESTS=1 dotnet test`, 17 passed in total) |
 | React build and the 6 React tests | Run and passing |
-| All C# (API, service tests, HTTP tests, SQL Server tests) | Not compiled or run: no .NET SDK or NuGet access where it was written |
-| Dockerfiles, compose file, SQL Server connection | Not run |
+| `docker compose up --build`, full stack in a browser | Not run yet |
 | Migrations | Not included; the schema is created with `EnsureCreated` |
 
-Run `dotnet build`, `dotnet test`, `RUN_SQLSERVER_TESTS=1 dotnet test` and
-`docker compose up --build` before quoting any of it, and fix what fails.
